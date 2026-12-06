@@ -1,12 +1,12 @@
 S3:
-  Host: minio.demo.local
+  Host: minio
   Port: 9000
 
 Redis:
-  Host: redis.demo.local
+  Host: redis
   Port: 6379
   Db: 0
 
 MilvusDb: 
-  Host: milvus.demo.local
+  Host: milvus-standalone
   Port: 19530

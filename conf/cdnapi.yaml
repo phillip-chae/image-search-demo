@@ -1,5 +1,5 @@
 storage:
-  host: "minio.demo.local"
+  host: "minio"
   port: 9000
   accesskey: "minioadmin"
   secretkey: "minioadmin"
