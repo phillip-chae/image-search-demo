@@ -18,8 +18,15 @@ docker-init:
 # ======================================================
 # Swagger (Swaggo)
 
+# Keep in sync with github.com/swaggo/swag in cdnapi/go.mod
+SWAG_VERSION := v1.16.6
+
+.PHONY: install-swag
+install-swag:
+	go install github.com/swaggo/swag/cmd/swag@$(SWAG_VERSION)
+
 .PHONY: swagger-cdnapi
-swagger-cdnapi:
+swagger-cdnapi: install-swag
 	cd cdnapi && \
 	$$(go env GOPATH)/bin/swag init -g main.go \
 		-o docs \
@@ -89,11 +96,20 @@ docker-build-cdnapi: swagger-cdnapi
 		--build-arg NAME=$(CDNAPINAME) \
 		--build-arg VER=$(VER)
 
+FRONTENDNAME := frontend
+.PHONY: docker-build-frontend
+docker-build-frontend:
+	docker build . -f docker/Dockerfile.${FRONTENDNAME} -t demo/${FRONTENDNAME}:${VER} \
+		--build-arg BUILD_TIME=$(BUILD_TIME) \
+		--build-arg GIT_REV=$(GIT_REV) \
+		--build-arg NAME=$(FRONTENDNAME) \
+		--build-arg VER=$(VER)
+
 .PHONY: docker-build
-docker-build: docker-build-ingestapi docker-build-ingestworker docker-build-searchapi docker-build-cdnapi
+docker-build: docker-build-ingestapi docker-build-ingestworker docker-build-searchapi docker-build-cdnapi docker-build-frontend
 
 .PHONY: docker-build-cpu
-docker-build-cpu: docker-build-ingestworker-cpu docker-build-searchapi-cpu docker-build-ingestapi docker-build-cdnapi
+docker-build-cpu: docker-build-ingestworker-cpu docker-build-searchapi-cpu docker-build-ingestapi docker-build-cdnapi docker-build-frontend
 
 # ======================================================
 # Docker Compose
@@ -110,5 +126,4 @@ docker-compose-up-cpu:
 .PHONY: docker-compose-down
 docker-compose-down:
 	export IMAGE_TAG=${VER} && \
-	docker-compose down 
-
+	docker-compose down
