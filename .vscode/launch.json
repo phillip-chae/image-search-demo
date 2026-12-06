@@ -36,6 +36,18 @@
             "justMyCode": true
         },
         {
+            "name": "Init ingestworker (download sample images)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/ingestworker/main.py",
+            "console": "internalConsole",
+            "args": ["--init", "--download-sample"],
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}/shared"
+            },
+            "justMyCode": true
+        },
+        {
             "name": "Launch searchapi",
             "type": "debugpy",
             "request": "launch",

@@ -36,12 +36,19 @@ def init_svcs(**kwargs):
     logger.info("services preloaded successfully")
 
 
-def init():
+def init(download_sample: bool = False):
     from ingestworker import project_root
-    from pathlib import Path
     from shared.model.index import INDEX_BUCKET
     from shared.storage.s3 import S3
     from ingestworker.repo.image import ImageRepository
+
+    # Fetch sample images first: a failed download must not reset the index below
+    image_dir = project_root / "data" / "train"
+    if download_sample:
+        from ingestworker.sample_data import ensure_sample_images
+        ensure_sample_images(image_dir.parent)
+    if not image_dir.is_dir():
+        logger.warning(f"no images at {image_dir}; pass --download-sample to fetch the Milvus sample set")
 
     # Initialize storage
     s3 = S3(cfg.s3)
@@ -53,8 +60,7 @@ def init():
 
     # Add sample data ingestion
     svc = container.ingest_service()
-    sample_images = Path(project_root / "data" / "train").rglob("*.JPEG")
-    for img_path in sample_images:
+    for img_path in image_dir.rglob("*.JPEG"):
         logger.info(f"pre-ingesting sample image: {img_path}")
         svc.ingest(img_path, img_path.name)
 
@@ -63,8 +69,13 @@ if __name__ == "__main__":
     from argparse import ArgumentParser
     parser = ArgumentParser(description="Ingest Worker")
     parser.add_argument("--init", action="store_true", help="Pre-ingest sample data and exit")
+    parser.add_argument(
+        "--download-sample", action="store_true",
+        help="With --init: download Milvus's tutorial sample images (non-commercial use only, see README) into data/train",
+    )
     args = parser.parse_args()
     if args.init:
-        init()
+        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+        init(download_sample=args.download_sample)
     print("Exiting ingest worker. Do not start it directly; use 'celery -A ingestworker.main worker --loglevel=info'")
     sys.exit(0)
