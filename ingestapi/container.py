@@ -22,7 +22,7 @@ class Container(containers.DeclarativeContainer):
 
     storage: providers.Provider[S3] = providers.Singleton(
         S3,
-        cfg=cfg.storage
+        cfg=cfg.s3
     )
 
     celery: providers.Provider[Celery] = providers.Singleton(

@@ -43,7 +43,7 @@ class IngestService:
         try:
             result = cast(AsyncResult, self.celery.send_task(
                 INGEST_TASK,
-                args=[key],
+                args=[key, file_name],
             ))
 
         except Exception as e:

@@ -7,7 +7,7 @@ sys.path.append(str(Path(__file__).parent.parent))
 
 from ingestworker.config import service_name, cfg
 from ingestworker.container import Container
-from ingestworker.task import task_routes
+from ingestworker.task import QUEUE, task_routes
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +20,9 @@ app = Celery(
     ]
 )
 
-app.conf.update(task_routes = task_routes)
+# Tasks are routed to QUEUE, so the worker must consume QUEUE rather than Celery's
+# default "celery" queue, or queued ingest tasks are never picked up.
+app.conf.update(task_routes = task_routes, task_default_queue = QUEUE)
 
 container = Container()
 container.wire(packages=[
