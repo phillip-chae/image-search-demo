@@ -43,9 +43,12 @@ services:
       - demo-network
   
   minio:
-    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    image: alpine/minio:RELEASE.2025-10-15T17-29-55Z
     container_name: demo-minio
-    command: minio server /minio_data --console-address ":9001"
+    # alpine/minio's entrypoint is already `minio`, and its default non-root user
+    # can't write to the root-owned volume, so run as root like minio/minio did.
+    user: root
+    command: server /data --console-address ":9001"
     labels:
       - traefik.enable=true
       - traefik.http.routers.minio.rule=Host(`minio.${PROJECT_DOMAIN}`)
