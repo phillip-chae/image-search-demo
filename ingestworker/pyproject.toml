@@ -3,7 +3,7 @@ name = "ingestworker"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<=3.14"
 dependencies = [
     "scikit-learn>=1.7.2",
     "torch>=2.9.1",
@@ -22,7 +22,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-gpu = ["shared[torch-gpu]"]
+gpu = ["shared[torch-cuda]"]
 cpu = ["shared[torch-cpu]"]
 
 [tool.uv]
