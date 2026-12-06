@@ -29,6 +29,10 @@ swagger-cdnapi:
 # ======================================================
 # Docker Builds
 
+# Platform for the -cpu images. On Apple Silicon, use linux/arm64 to run them
+# natively instead of under emulation: make docker-build-cpu CPU_PLATFORM=linux/arm64
+CPU_PLATFORM ?= linux/amd64
+
 INGESTAPI_NAME := ingestapi
 .PHONY: docker-build-ingestapi
 docker-build-ingestapi:
@@ -51,7 +55,7 @@ docker-build-ingestworker:
 docker-build-ingestworker-cpu:
 	docker buildx build . -f docker/Dockerfile.${INGESTWORKER_NAME}.cpu \
 		-t demo/${INGESTWORKER_NAME}:${VER}-cpu \
-		--platform linux/amd64 \
+		--platform $(CPU_PLATFORM) \
 		--build-arg BUILD_TIME=$(BUILD_TIME) \
 		--build-arg GIT_REV=$(GIT_REV) \
 		--build-arg NAME=$(INGESTWORKER_NAME) \
@@ -70,7 +74,7 @@ docker-build-searchapi:
 docker-build-searchapi-cpu:
 	docker buildx build . -f docker/Dockerfile.${SEARCHAPI_NAME}.cpu \
 		-t demo/${SEARCHAPI_NAME}:${VER}-cpu \
-		--platform linux/amd64 \
+		--platform $(CPU_PLATFORM) \
 		--build-arg BUILD_TIME=$(BUILD_TIME) \
 		--build-arg GIT_REV=$(GIT_REV) \
 		--build-arg NAME=$(SEARCHAPI_NAME) \
@@ -97,6 +101,11 @@ docker-build-cpu: docker-build-ingestworker-cpu docker-build-searchapi-cpu docke
 docker-compose-up:
 	export IMAGE_TAG=${VER} && \
 	docker-compose up -d
+
+.PHONY: docker-compose-up-cpu
+docker-compose-up-cpu:
+	export IMAGE_TAG=${VER} && \
+	docker-compose -f docker-compose.yml -f docker-compose.cpu.yml up -d
 		
 .PHONY: docker-compose-down
 docker-compose-down:

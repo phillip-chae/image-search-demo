@@ -1,0 +1,12 @@
+# CPU override: run the stack without an NVIDIA GPU, using the -cpu images
+# built by `make docker-build-cpu`.
+#   docker compose -f docker-compose.yml -f docker-compose.cpu.yml up -d
+# or: make docker-compose-up-cpu
+services:
+  searchapi:
+    image: demo/searchapi:${IMAGE_TAG}-cpu
+    deploy: !reset {}
+
+  ingestworker:
+    image: demo/ingestworker:${IMAGE_TAG}-cpu
+    deploy: !reset {}
