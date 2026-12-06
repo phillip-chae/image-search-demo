@@ -1,6 +1,9 @@
 # Production stage
 FROM python:3.13-slim AS builder
 
+ARG TIMM_MODELS=""
+ARG OPENCLIP_MODEL="ViT-SO400M-16-SigLIP2-384"
+
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
     && apt-get -y install --no-install-recommends  git\
     && rm -rf /var/lib/apt/lists/*
@@ -12,16 +15,33 @@ ARG NAME
 ARG HOME="/opt/image-search-demo"
 WORKDIR "${HOME}"
 
+ENV XDG_CACHE_HOME="${HOME}/.cache" \
+    TORCH_HOME="${HOME}/.cache/torch" \
+    HF_HOME="${HOME}/.cache/huggingface" \
+    HF_HUB_CACHE="${HOME}/.cache/huggingface/hub" \
+    TRANSFORMERS_CACHE="${HOME}/.cache/huggingface/transformers"
+
 COPY pyproject.toml uv.lock ./
 COPY searchapi/pyproject.toml searchapi/pyproject.toml
 COPY shared shared
 
 RUN --mount=type=cache,target=/root/.cache/uv,id=uv-${NAME} \
-    uv sync --project searchapi --extra gpu \
+    uv sync --project searchapi --extra cpu \
         --link-mode copy \
-        --compile-bytecode \    
+        --compile-bytecode \
         --no-install-project \
         --no-editable
+
+# Pre-download model weights so the first search request doesn't fetch them.
+# Download over plain HTTPS: the hf-xet backend can hang without progress in builds
+ENV HF_HUB_DISABLE_XET=1
+RUN mkdir -p "${XDG_CACHE_HOME}" "${TORCH_HOME}" "${HF_HOME}" && \
+        if [ -n "${TIMM_MODELS}" ]; then \
+            "${HOME}/.venv/bin/python" -c "import os, timm; models=os.environ.get('TIMM_MODELS','').split(); [timm.create_model(m, pretrained=True, num_classes=0, global_pool='avg') for m in models]"; \
+        fi && \
+        if [ -n "${OPENCLIP_MODEL}" ]; then \
+            "${HOME}/.venv/bin/python" -c "import os, open_clip; name=os.environ.get('OPENCLIP_MODEL'); pt=dict(open_clip.list_pretrained()).get(name); open_clip.create_model_and_transforms(name, pretrained=pt); open_clip.get_tokenizer(name)"; \
+        fi
 
 FROM python:3.13-slim
 
@@ -38,13 +58,25 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
 ARG HOME="/opt/image-search-demo"
 # Add virtual environment and home to PATH
 ENV PATH="${HOME}/.venv/bin:${HOME}:$PATH"
+ENV XDG_CACHE_HOME="${HOME}/.cache" \
+    TORCH_HOME="${HOME}/.cache/torch" \
+    HF_HOME="${HOME}/.cache/huggingface" \
+    HF_HUB_CACHE="${HOME}/.cache/huggingface/hub" \
+    TRANSFORMERS_CACHE="${HOME}/.cache/huggingface/transformers"
 
 WORKDIR "${HOME}"
 COPY --from=builder "${HOME}/.venv" .venv
+COPY --from=builder "${HOME}/.cache" .cache
 COPY conf/searchapi.yaml conf/searchapi.yaml
+# searchapi imports the Milvus schema from ingestworker.repo.image
+COPY ingestworker ingestworker
 COPY searchapi searchapi
 
 # Generate version.py
+ARG NAME
+ARG VER
+ARG BUILD_TIME
+ARG GIT_REV
 RUN echo "MODULE_NAME = \"${NAME}\"\nVERSION = \"${VER}\"\nBUILD_TIME = \"${BUILD_TIME}\"\nGIT_REVISION = \"${GIT_REV}\"" > "${NAME}/version.py"
 
 CMD ["python", "-m", "uvicorn", "searchapi.main:app", "--host", "0.0.0.0", "--port", "8000"]

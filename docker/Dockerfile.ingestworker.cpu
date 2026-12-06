@@ -32,6 +32,8 @@ RUN --mount=type=cache,target=/root/.cache/uv,id=uv-${NAME} \
         --no-install-project \
         --no-editable
 
+# Download over plain HTTPS: the hf-xet backend can hang without progress in builds
+ENV HF_HUB_DISABLE_XET=1
 RUN mkdir -p "${XDG_CACHE_HOME}" "${TORCH_HOME}" "${HF_HOME}" && \
         if [ -n "${TIMM_MODELS}" ]; then \
             "${HOME}/.venv/bin/python" -c "import os, timm; models=os.environ.get('TIMM_MODELS','').split(); [timm.create_model(m, pretrained=True, num_classes=0, global_pool='avg') for m in models]"; \
@@ -68,6 +70,10 @@ COPY conf/ingestworker.yaml conf/ingestworker.yaml
 COPY ingestworker ingestworker
 
 # Generate version.py
+ARG NAME
+ARG VER
+ARG BUILD_TIME
+ARG GIT_REV
 RUN echo "MODULE_NAME = \"${NAME}\"\nVERSION = \"${VER}\"\nBUILD_TIME = \"${BUILD_TIME}\"\nGIT_REVISION = \"${GIT_REV}\"" > "${NAME}/version.py"
 
-CMD ["python", "-m", "celery", "ingestworker.main:app", "--loglevel=info", "--concurrency=1", "--pool=prefork",  "-n", "ingestworker@%h"]
+CMD ["python", "-m", "celery", "-A", "ingestworker.main:app", "worker", "--loglevel=info", "--concurrency=1", "--pool=prefork",  "-n", "ingestworker@%h"]
