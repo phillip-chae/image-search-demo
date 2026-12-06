@@ -4,6 +4,12 @@
 
 Python, Go, 컨테이너 기반 마이크로서비스로 프로덕션 수준의 이미지 수집(ingestion)과 시맨틱 검색 파이프라인을 구현한 포트폴리오 프로젝트입니다.
 
+## 데모
+
+[![이미지 검색 페이지 데모 영상](https://drive.google.com/thumbnail?id=1BdnHmutD8LjnUgfZLsTDD2WF_3YxxHed&sz=w1280)](https://drive.google.com/file/d/1BdnHmutD8LjnUgfZLsTDD2WF_3YxxHed/view)
+
+▶ Google Drive에서 [데모 영상 보기](https://drive.google.com/file/d/1BdnHmutD8LjnUgfZLsTDD2WF_3YxxHed/view)
+
 ## 이 프로젝트가 보여주는 것
 
 - API, 비동기 처리, 스토리지, 검색 계층을 아우르는 엔드투엔드 백엔드 시스템 설계

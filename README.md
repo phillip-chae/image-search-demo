@@ -4,6 +4,12 @@ English | [한국어](README.ko.md)
 
 Portfolio project that demonstrates a production-style image ingestion and semantic search pipeline using Python, Go, and containerized microservices.
 
+## Demo
+
+[![Demo video of the image search page](https://drive.google.com/thumbnail?id=1BdnHmutD8LjnUgfZLsTDD2WF_3YxxHed&sz=w1280)](https://drive.google.com/file/d/1BdnHmutD8LjnUgfZLsTDD2WF_3YxxHed/view)
+
+▶ [Watch the demo video](https://drive.google.com/file/d/1BdnHmutD8LjnUgfZLsTDD2WF_3YxxHed/view) on Google Drive
+
 ## What This Project Shows
 
 - End-to-end backend system design across API, async processing, storage, and search layers
