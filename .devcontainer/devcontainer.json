@@ -9,11 +9,8 @@
 	"features": {
 		"ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
 		"ghcr.io/devcontainers/features/go:1": {},
-		"ghcr.io/devcontainers/features/nvidia-cuda:2": {},
 		"ghcr.io/devcontainers/features/python:1": {},
-		"ghcr.io/devcontainers-extra/features/protoc-asdf:1": {},
 		"ghcr.io/devcontainers-extra/features/uv:1": {},
-		"ghcr.io/devcontainers/features/github-cli:1": {}
 	},
 	"hostRequirements": {
 		"gpu": "optional"
@@ -66,7 +63,7 @@
 	// "forwardPorts": [],
 
 	// Use 'postCreateCommand' to run commands after the container is created.
-	"postCreateCommand": "uv sync --extra gpu --link-mode=copy"
+	"postCreateCommand": "uv sync --all-packages --link-mode=copy"
 
 	// Configure tool-specific properties.
 	// "customizations": {},
